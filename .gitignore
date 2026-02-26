@@ -1,0 +1,22 @@
+# Config file with sensitive references — never commit
+config/.troubleshooter.json
+
+# Runtime data — session logs, reports, cached repo content
+_internal/sessions/*
+_internal/repo-index/*
+_internal/reports/*
+_internal/log-analysis/*
+
+# Keep directory structure in git
+!_internal/.gitkeep
+!_internal/sessions/.gitkeep
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo

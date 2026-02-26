@@ -1,0 +1,29 @@
+{
+  "_comment": "This is an example config file. Copy to .troubleshooter.json and fill in your values. The actual .troubleshooter.json is gitignored.",
+  "plugin_version": "1.0.0",
+  "github_token_storage": "KEYCHAIN",
+  "_token_note": "Your GitHub token is stored in your OS keychain (macOS: Keychain Access, Linux: env var TROUBLESHOOTER_GITHUB_TOKEN). It is never stored in this file.",
+  "repos": [
+    {
+      "name": "My Plugin Name",
+      "slug": "my-plugin-name",
+      "owner": "github-org-or-username",
+      "repo": "repository-name",
+      "branch": "main",
+      "description": "Brief description of what this plugin does",
+      "indexed": false,
+      "last_indexed": null,
+      "last_commit_sha": null
+    }
+  ],
+  "settings": {
+    "max_log_lines": 300,
+    "cache_ttl_hours": 24,
+    "cache_refresh_warning_days": 7,
+    "playwright_timeout_seconds": 30,
+    "report_sync": null,
+    "_report_sync_note": "Future: set to 'github_issues', 'google_drive', or null for local only"
+  },
+  "installed_at": null,
+  "last_setup_run": null
+}

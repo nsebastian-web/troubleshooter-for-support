@@ -6,7 +6,7 @@
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 PLUGIN_ROOT="$(dirname "$SCRIPT_DIR")"
 PLUGIN_NAME="troubleshooter-for-support"
 CLAUDE_DIR="$HOME/.claude"
@@ -17,6 +17,19 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 BOLD='\033[1m'
 NC='\033[0m'
+
+detect_os() {
+  case "$OSTYPE" in
+    darwin*)  echo "macos" ;;
+    linux*)   echo "linux" ;;
+    msys*|cygwin*|mingw*) echo "windows" ;;
+    *)
+      if [ "$OS" = "Windows_NT" ]; then echo "windows"
+      else echo "linux"; fi
+      ;;
+  esac
+}
+DETECTED_OS=$(detect_os)
 
 UPDATE_MODE=false
 if [[ "$1" == "--update" ]]; then
@@ -122,21 +135,32 @@ while true; do
   fi
 done
 
-# Store token in OS keychain
+# Store token securely — method depends on OS
 echo -n "  Storing token securely... "
-if [[ "$OSTYPE" == "darwin"* ]]; then
-  security add-generic-password -a "troubleshooter-for-support" -s "github-pat" -w "$GITHUB_TOKEN" -U 2>/dev/null
-  TOKEN_STORAGE="KEYCHAIN"
-  echo -e "${GREEN}✓ macOS Keychain${NC}"
-else
-  # Linux: prompt to set env var
-  echo ""
-  warn "Linux detected — token will use environment variable"
-  echo "  Add this to your ~/.bashrc or ~/.zshrc:"
-  echo "    export TROUBLESHOOTER_GITHUB_TOKEN='$GITHUB_TOKEN'"
-  read -p "  Press Enter after adding it and running: source ~/.bashrc "
-  TOKEN_STORAGE="ENV:TROUBLESHOOTER_GITHUB_TOKEN"
-fi
+case "$DETECTED_OS" in
+  macos)
+    security add-generic-password -a "troubleshooter-for-support" -s "github-pat" -w "$GITHUB_TOKEN" -U 2>/dev/null
+    TOKEN_STORAGE="KEYCHAIN"
+    echo -e "${GREEN}✓ macOS Keychain${NC}"
+    ;;
+  windows)
+    PROFILE_FILE="$HOME/.bash_profile"
+    echo "" >> "$PROFILE_FILE"
+    echo "# Troubleshooter for Support — GitHub Token" >> "$PROFILE_FILE"
+    echo "export TROUBLESHOOTER_GITHUB_TOKEN='$GITHUB_TOKEN'" >> "$PROFILE_FILE"
+    TOKEN_STORAGE="ENV:TROUBLESHOOTER_GITHUB_TOKEN"
+    echo -e "${GREEN}✓ Written to ~/.bash_profile${NC}"
+    warn "Restart Git Bash (or run: source ~/.bash_profile) to activate the token."
+    ;;
+  linux)
+    echo ""
+    warn "Linux detected — token will use environment variable"
+    echo "  Add this to your ~/.bashrc or ~/.zshrc:"
+    echo "    export TROUBLESHOOTER_GITHUB_TOKEN='$GITHUB_TOKEN'"
+    read -p "  Press Enter after adding it and running: source ~/.bashrc "
+    TOKEN_STORAGE="ENV:TROUBLESHOOTER_GITHUB_TOKEN"
+    ;;
+esac
 
 # ─────────────────────────────────────────────
 # Step 3 — Register repositories

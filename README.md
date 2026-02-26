@@ -26,7 +26,8 @@ Once installed, `/troubleshoot` is available in **every Claude Code session** on
 
 - [Claude Code](https://claude.ai/download) installed and logged in
 - A GitHub Personal Access Token with **read access** to your plugin's repository (`contents: read` scope)
-- macOS or Linux (Windows via WSL)
+- **macOS / Linux:** Bash (built-in)
+- **Windows:** [Git for Windows](https://git-scm.com) (includes Git Bash)
 
 **Optional (auto-installed during setup):**
 - GitHub MCP server — for reading your plugin's GitHub repository
@@ -38,35 +39,50 @@ Once installed, `/troubleshoot` is available in **every Claude Code session** on
 
 ### Step 1 — Get the plugin
 
-**Option A: Download** the plugin folder and unzip it anywhere. Then:
+Download or clone this repository to any folder on your machine.
 
+### Step 2 — Run setup
+
+**macOS / Linux:**
 ```bash
-./scripts/setup.sh
+cd "Troubleshooting Skills for Support"
+bash scripts/setup.sh
 ```
 
-**Option B: One-line install** (if hosted remotely):
+**Windows — Option A (easiest): Double-click**
+Double-click `scripts/setup.bat`. It will open Git Bash and run the setup automatically.
+
+**Windows — Option B: VS Code integrated terminal**
+1. Open the folder in VS Code
+2. Open the terminal with `Ctrl+`` (backtick)
+3. Click the dropdown arrow next to the `+` and select **Git Bash**
+4. Then run:
 ```bash
-curl -fsSL https://your-host/install.sh | bash
+bash scripts/setup.sh
 ```
 
-### Step 2 — Run setup (interactive wizard)
+**Windows — Option C: PowerShell**
+```powershell
+.\scripts\setup.ps1
+```
 
-The setup wizard will:
-1. Ask for your GitHub Personal Access Token (stored securely in macOS Keychain — never saved in plain text)
+> **Windows prerequisite:** Install [Git for Windows](https://git-scm.com) first. It includes Git Bash, which is required to run `.sh` scripts.
+
+### Step 3 — What the setup wizard does
+
+The setup wizard walks through every step interactively. No manual file editing required. It will:
+
+1. Ask for your GitHub Personal Access Token (stored securely — never saved in plain text)
+   - macOS: stored in Keychain
+   - Windows: written to `~/.bash_profile` (loaded by Git Bash on startup)
+   - Linux: you add it to `~/.bashrc` or `~/.zshrc`
 2. Let you register one or more plugin repositories (you can add multiple)
 3. Install the GitHub MCP server automatically
 4. Offer to install the Playwright MCP server for live site testing
 5. Run an initial index of each registered repository
 6. Copy skills and agents to the correct Claude Code locations
 
-```bash
-cd "Troubleshooter for Support"
-./scripts/setup.sh
-```
-
-The setup wizard walks through every step interactively. No manual file editing required.
-
-### Step 3 — Start troubleshooting
+### Step 4 — Start troubleshooting
 
 Open any Claude Code session and type:
 

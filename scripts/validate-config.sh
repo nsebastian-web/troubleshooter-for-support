@@ -17,6 +17,19 @@ RED='\033[0;31m'
 BOLD='\033[1m'
 NC='\033[0m'
 
+detect_os() {
+  case "$OSTYPE" in
+    darwin*)  echo "macos" ;;
+    linux*)   echo "linux" ;;
+    msys*|cygwin*|mingw*) echo "windows" ;;
+    *)
+      if [ "$OS" = "Windows_NT" ]; then echo "windows"
+      else echo "linux"; fi
+      ;;
+  esac
+}
+DETECTED_OS=$(detect_os)
+
 PASS=0
 WARN=0
 FAIL=0
@@ -120,8 +133,8 @@ if [ -f "$CONFIG" ]; then
   if [ "$TOKEN_STORAGE" = "KEYCHAIN" ]; then
     ok "Token storage: macOS Keychain"
 
-    # Validate keychain entry exists
-    if [[ "$OSTYPE" == "darwin"* ]]; then
+    # Validate keychain entry exists (macOS only)
+    if [ "$DETECTED_OS" = "macos" ]; then
       if security find-generic-password -a "troubleshooter-for-support" -s "github-pat" &>/dev/null 2>&1; then
         ok "GitHub token found in Keychain"
       else
@@ -133,8 +146,13 @@ if [ -f "$CONFIG" ]; then
     if [ -n "$TROUBLESHOOTER_GITHUB_TOKEN" ]; then
       ok "TROUBLESHOOTER_GITHUB_TOKEN is set"
     else
-      fail "TROUBLESHOOTER_GITHUB_TOKEN environment variable is not set"
-      warn "Add to ~/.bashrc or ~/.zshrc: export TROUBLESHOOTER_GITHUB_TOKEN=your-token-here"
+      fail "TROUBLESHOOTER_GITHUB_TOKEN is not set"
+      if [ "$DETECTED_OS" = "windows" ]; then
+        warn "Add to ~/.bash_profile: export TROUBLESHOOTER_GITHUB_TOKEN=your-token"
+        warn "Then restart Git Bash or run: source ~/.bash_profile"
+      else
+        warn "Add to ~/.bashrc or ~/.zshrc: export TROUBLESHOOTER_GITHUB_TOKEN=your-token-here"
+      fi
     fi
   else
     warn "Token storage method unclear: '$TOKEN_STORAGE' — run /troubleshoot-setup"

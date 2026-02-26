@@ -6,7 +6,7 @@
 set -e
 
 PLUGIN_NAME="troubleshooter-for-support"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 PLUGIN_ROOT="$(dirname "$SCRIPT_DIR")"
 CLAUDE_DIR="$HOME/.claude"
 SKILLS_DEST="$CLAUDE_DIR/skills/$PLUGIN_NAME"
@@ -19,6 +19,19 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m' # No Color
+
+detect_os() {
+  case "$OSTYPE" in
+    darwin*)  echo "macos" ;;
+    linux*)   echo "linux" ;;
+    msys*|cygwin*|mingw*) echo "windows" ;;
+    *)
+      if [ "$OS" = "Windows_NT" ]; then echo "windows"
+      else echo "linux"; fi
+      ;;
+  esac
+}
+DETECTED_OS=$(detect_os)
 
 ok()   { echo -e "  ${GREEN}✓${NC} $1"; }
 warn() { echo -e "  ${YELLOW}⚠${NC}  $1"; }
@@ -50,12 +63,18 @@ fi
 
 mkdir -p "$SKILLS_DEST"
 
-# Copy the full plugin content (excluding _internal and config)
-rsync -a --exclude='_internal/' \
-         --exclude='config/.troubleshooter.json' \
-         --exclude='.git/' \
-         --exclude='scripts/' \
-         "$PLUGIN_ROOT/" "$SKILLS_DEST/"
+# Copy plugin components — portable cp (works on Windows Git Bash, macOS, Linux)
+# rsync is not used here as it is unavailable on Windows Git Bash by default
+for dir in skills knowledge templates; do
+  [ -d "$PLUGIN_ROOT/$dir" ] && cp -r "$PLUGIN_ROOT/$dir" "$SKILLS_DEST/"
+done
+for f in SKILL.md README.md .gitignore; do
+  [ -f "$PLUGIN_ROOT/$f" ] && cp "$PLUGIN_ROOT/$f" "$SKILLS_DEST/$f"
+done
+# Config directory: copy example only; live config handled separately in step 5
+mkdir -p "$SKILLS_DEST/config"
+[ -f "$PLUGIN_ROOT/config/.troubleshooter.example.json" ] && \
+  cp "$PLUGIN_ROOT/config/.troubleshooter.example.json" "$SKILLS_DEST/config/.troubleshooter.example.json"
 
 ok "Skills installed"
 

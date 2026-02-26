@@ -15,6 +15,19 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+detect_os() {
+  case "$OSTYPE" in
+    darwin*)  echo "macos" ;;
+    linux*)   echo "linux" ;;
+    msys*|cygwin*|mingw*) echo "windows" ;;
+    *)
+      if [ "$OS" = "Windows_NT" ]; then echo "windows"
+      else echo "linux"; fi
+      ;;
+  esac
+}
+DETECTED_OS=$(detect_os)
+
 ok()   { echo -e "  ${GREEN}✓${NC} $1"; }
 warn() { echo -e "  ${YELLOW}⚠${NC}  $1"; }
 info() { echo -e "  $1"; }
@@ -99,14 +112,29 @@ else
 fi
 
 # ─────────────────────────────────────────────
-# Remove keychain entry (macOS)
+# Remove stored token (method depends on OS)
 # ─────────────────────────────────────────────
-if [[ "$OSTYPE" == "darwin"* ]]; then
-  info "Removing GitHub token from macOS Keychain..."
-  security delete-generic-password -a "troubleshooter-for-support" -s "github-pat" 2>/dev/null \
-    && ok "Keychain entry removed" \
-    || warn "Keychain entry not found (may have already been removed)"
-fi
+info "Removing stored GitHub token..."
+case "$DETECTED_OS" in
+  macos)
+    security delete-generic-password -a "troubleshooter-for-support" -s "github-pat" 2>/dev/null \
+      && ok "Keychain entry removed" \
+      || warn "Keychain entry not found (may have already been removed)"
+    ;;
+  windows)
+    PROFILE_FILE="$HOME/.bash_profile"
+    if [ -f "$PROFILE_FILE" ]; then
+      sed -i '/# Troubleshooter for Support — GitHub Token/d' "$PROFILE_FILE"
+      sed -i '/TROUBLESHOOTER_GITHUB_TOKEN/d' "$PROFILE_FILE"
+      ok "Token removed from ~/.bash_profile"
+    else
+      warn "~/.bash_profile not found — token may need manual removal"
+    fi
+    ;;
+  linux)
+    warn "Remove TROUBLESHOOTER_GITHUB_TOKEN from ~/.bashrc or ~/.zshrc manually"
+    ;;
+esac
 
 # ─────────────────────────────────────────────
 # Done

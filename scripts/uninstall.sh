@@ -80,6 +80,19 @@ else
 fi
 
 # ─────────────────────────────────────────────
+# Remove top-level slash command entries
+# ─────────────────────────────────────────────
+info "Removing top-level slash commands..."
+for cmd in troubleshoot troubleshoot-setup; do
+  if [ -d "$CLAUDE_DIR/skills/$cmd" ]; then
+    rm -rf "$CLAUDE_DIR/skills/$cmd"
+    ok "Removed: /$cmd"
+  else
+    warn "/$cmd not found — may already be removed"
+  fi
+done
+
+# ─────────────────────────────────────────────
 # Remove skills (optionally preserve _internal)
 # ─────────────────────────────────────────────
 if [ -d "$SKILLS_DEST" ]; then

@@ -79,6 +79,25 @@ mkdir -p "$SKILLS_DEST/config"
 ok "Skills installed"
 
 # ─────────────────────────────────────────────
+# 2b. Install sub-skills as top-level slash commands
+#     Claude Code discovers skills at ~/.claude/skills/*/SKILL.md (one level deep).
+#     The sub-skills must exist at the top level to be user-invocable as /troubleshoot
+#     and /troubleshoot-setup.
+# ─────────────────────────────────────────────
+info "Installing slash commands (/troubleshoot, /troubleshoot-setup)..."
+SUBSKILL_COUNT=0
+for skill_dir in "$PLUGIN_ROOT/skills"/*/; do
+  if [ -d "$skill_dir" ] && [ -f "$skill_dir/SKILL.md" ]; then
+    skill_name="$(basename "$skill_dir")"
+    mkdir -p "$CLAUDE_DIR/skills/$skill_name"
+    cp "$skill_dir/SKILL.md" "$CLAUDE_DIR/skills/$skill_name/SKILL.md"
+    ok "Command: /$skill_name"
+    SUBSKILL_COUNT=$((SUBSKILL_COUNT + 1))
+  fi
+done
+ok "$SUBSKILL_COUNT slash commands installed"
+
+# ─────────────────────────────────────────────
 # 3. Install sub-agents (with ts- prefix)
 # ─────────────────────────────────────────────
 info "Installing sub-agents to $AGENTS_DEST/..."
@@ -142,12 +161,22 @@ echo ""
 echo "  Verifying installation..."
 ERRORS=0
 
-# Check skill files
+# Check skill files (nested within plugin)
 for skill in "skills/troubleshoot/SKILL.md" "skills/troubleshoot-setup/SKILL.md" "SKILL.md"; do
   if [ -f "$SKILLS_DEST/$skill" ]; then
     ok "  $skill"
   else
     err "  Missing: $skill"
+    ERRORS=$((ERRORS + 1))
+  fi
+done
+
+# Check top-level slash commands (user-invocable)
+for cmd in troubleshoot troubleshoot-setup; do
+  if [ -f "$CLAUDE_DIR/skills/$cmd/SKILL.md" ]; then
+    ok "  /$cmd (top-level command)"
+  else
+    err "  Missing top-level command: /$cmd"
     ERRORS=$((ERRORS + 1))
   fi
 done

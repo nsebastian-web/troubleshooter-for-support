@@ -18,8 +18,12 @@ You must follow this playbook **exactly, in order**. Do not skip steps. Do not b
 ### 0a. Check configuration
 Read `~/.claude/skills/troubleshooter-for-support/config/.troubleshooter.json`
 
-If the file does not exist OR the `repos` array is empty:
+If the file does not exist OR the `repos` array is empty OR `last_setup_run` is `null`:
 > "The Troubleshooter plugin is not configured yet. Please run `/troubleshoot-setup` first to configure your GitHub repository access. This only takes a few minutes."
+> Then STOP.
+
+If the first repo entry has `owner` equal to `"github-org-or-username"` (example placeholder not replaced):
+> "It looks like the config still has example/placeholder values. Please run `/troubleshoot-setup` to complete your configuration."
 > Then STOP.
 
 If `github_token_storage` is `"KEYCHAIN"` but validation has never run, note this — token will be validated when the repo-reader agent first runs.

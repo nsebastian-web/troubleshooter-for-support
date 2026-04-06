@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreCommit": [
+      {
+        "command": "code-review-graph detect-changes",
+        "timeout": 10000
+      }
+    ]
+  }
+}

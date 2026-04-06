@@ -20,3 +20,12 @@ _internal/log-analysis/*
 .idea/
 *.swp
 *.swo
+
+# code-review-graph (local graph DB)
+.code-review-graph/
+
+# Claude Code local settings (permissions, etc.)
+.claude/settings.local.json
+
+# Cursor local config
+.cursor/
